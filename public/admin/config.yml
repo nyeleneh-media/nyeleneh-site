@@ -6,9 +6,9 @@
 # ============================================================
 backend:
   name: github
-  repo: GANTI-USERNAME/nyeleneh-site # contoh: akunnyeleneh/nyeleneh-site
+  repo: nyeleneh-media/nyeleneh-site # contoh: akunnyeleneh/nyeleneh-site
   branch: main
-  # base_url: https://auth-nyeleneh.GANTI-NAMA.workers.dev
+  base_url: https://auth-nyeleneh.ideaadmin2026.workers.dev
 
 media_folder: public/uploads
 public_folder: /uploads
