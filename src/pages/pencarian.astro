@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+---
+
+<Base title="Pencarian" description={`Cari artikel di ${site.nama}.`}>
+  <main id="primary" class="site-main search-main">
+    <div class="ny-container">
+      <div class="search-panel">
+        <h1 class="page-title">Pencarian</h1>
+        <p style="color: var(--ny-muted);">Temukan artikel, halaman, dan rubrik di {site.nama}.</p>
+        <div id="search"></div>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script>
+  new PagefindUI({
+    element: '#search',
+    showImages: true,
+    translations: {
+      placeholder: 'Cari artikel…',
+      clear_search: 'Bersihkan',
+      load_more: 'Muat lebih banyak hasil',
+      search_label: 'Cari di situs ini',
+      zero_results: 'Tidak ditemukan hasil untuk “[SEARCH_TERM]”',
+      many_results: 'Ditemukan [COUNT] hasil untuk “[SEARCH_TERM]”',
+      one_result: 'Ditemukan [COUNT] hasil untuk “[SEARCH_TERM]”',
+      searching: 'Mencari “[SEARCH_TERM]”…',
+    },
+  });
+</script>

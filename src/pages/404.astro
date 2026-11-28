@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+---
+
+<Base title="Halaman tidak ditemukan" description={`Halaman tidak ditemukan di ${site.nama}.`}>
+  <main id="primary" class="site-main page-main">
+    <div class="ny-container">
+      <article class="page-sheet" style="text-align:center;">
+        <p class="article-header__kicker" style="display:inline-block; margin-bottom: 1rem;">404</p>
+        <h1 class="page-title">Halaman ini tidak ditemukan</h1>
+        <p>Alamat yang Anda tuju mungkin sudah dipindahkan atau tidak pernah ada.</p>
+        <p>
+          <a href="/">Kembali ke beranda</a> ·
+          <a href="/kategori/">Telusuri rubrik</a> ·
+          <a href="/pencarian/">Cari artikel</a>
+        </p>
+      </article>
+    </div>
+  </main>
+</Base>

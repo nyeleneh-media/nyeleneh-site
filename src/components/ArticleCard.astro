@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { namaRubrik, fmtTanggal } from '../lib/site';
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  variant?: 'hero' | 'standard' | 'compact' | 'horizontal';
+  dek?: string;
+}
+
+const { entry, variant = 'standard', dek } = Astro.props;
+const d = entry.data;
+const dekText = dek ?? (d.dek || (entry.body ? entry.body.replace(/[#>*_`\[\]()]/g, '').split('\n').filter(Boolean)[0]?.slice(0, 180) + '…' : ''));
+const url = `/${entry.id}/`;
+---
+
+<article class={`card card--${variant}`}>
+  <div class="card__media">
+    <a href={url} tabindex="-1" aria-hidden="true">
+      <img src={d.sampul} alt={d.sampul_keterangan || d.title} loading={variant === 'hero' ? 'eager' : 'lazy'} width="1200" height="675" />
+    </a>
+  </div>
+  <div class="card__body">
+    <span class="card__kicker">{namaRubrik(d.kategori)}</span>
+    <h3 class="card__title">
+      <a href={url}>{d.title}</a>
+    </h3>
+    <p class="card__dek">{dekText}</p>
+    <p class="card__meta">
+      {d.penulis} · {fmtTanggal(d.date)}
+    </p>
+  </div>
+</article>

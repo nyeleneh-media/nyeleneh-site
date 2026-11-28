@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleCard from './ArticleCard.astro';
+
+interface Props {
+  kategori: string;
+  excludeId: string;
+  limit?: number;
+}
+
+const { kategori, excludeId, limit = 3 } = Astro.props;
+const terkait = (await getCollection('articles', ({ data }) => !data.draf))
+  .filter((e) => e.data.kategori === kategori && e.id !== excludeId)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, limit);
+---
+
+{
+  terkait.length > 0 ? (
+    <div class="grid-3">
+      {terkait.map((e) => (
+        <ArticleCard entry={e} variant="standard" />
+      ))}
+    </div>
+  ) : (
+    <div class="empty-state">
+      <p>Belum ada artikel lain di rubrik ini. Nantikan tulisan berikutnya.</p>
+    </div>
+  )
+}

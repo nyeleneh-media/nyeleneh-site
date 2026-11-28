@@ -1,0 +1,4 @@
+# Pertahankan URL lama dari WordPress
+/category/:slug /kategori/:slug 301
+/feed/ /rss.xml 301
+/feed /rss.xml 301

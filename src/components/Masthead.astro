@@ -1,0 +1,63 @@
+---
+import { site, RUBRIK, fmtTanggal } from '../lib/site';
+
+const today = fmtTanggal(new Date());
+---
+
+<header id="masthead" class="site-header">
+  <div class="topbar">
+    <div class="ny-container topbar__inner">
+      <span class="topbar__date" data-topbar-date>{today}</span>
+      <span class="topbar__tagline">{site.tagline}</span>
+    </div>
+  </div>
+
+  <div class="masthead">
+    <div class="ny-container masthead__inner">
+      <button type="button" class="masthead__toggle masthead__toggle--nav nav-toggle" aria-controls="site-navigation" aria-expanded="false">
+        <span class="screen-reader-text">Buka menu utama</span>
+        <span class="nav-toggle__bars" aria-hidden="true">
+          <span class="nav-toggle__bar"></span>
+          <span class="nav-toggle__bar"></span>
+          <span class="nav-toggle__bar"></span>
+        </span>
+      </button>
+
+      <div class="site-branding">
+        <a href="/" rel="home" aria-label={`${site.nama} — beranda`}>
+          <img class="masthead__logo" src="/uploads/logo.png" alt={`Logo ${site.nama}`} width="600" height="200" fetchpriority="high" />
+        </a>
+      </div>
+
+      <a class="masthead__toggle masthead__toggle--search" href="/pencarian/" aria-label="Buka pencarian">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.5-4.5"></path></svg>
+      </a>
+    </div>
+  </div>
+
+  <nav id="site-navigation" class="main-nav" aria-label="Navigasi utama">
+    <div class="ny-container nav-inner">
+      <ul class="menu">
+        <li><a href="/">Beranda</a></li>
+        {RUBRIK.map((r) => <li><a href={`/kategori/${r.slug}/`}>{r.nama}</a></li>)}
+        <li><a href="/kategori/">Lainnya</a></li>
+      </ul>
+      <a class="nav-search-toggle" href="/pencarian/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.5-4.5"></path></svg>
+        <span>Cari</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="nav-backdrop" aria-hidden="true"></div>
+</header>
+
+<script>
+  // Tanggal topbar mengikuti tanggal pengunjung (statis tapi segar tiap hari)
+  const el = document.querySelector('[data-topbar-date]');
+  if (el) {
+    const now = new Date();
+    const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    el.textContent = `${now.getDate()} ${bulan[now.getMonth()]} ${now.getFullYear()}`;
+  }
+</script>

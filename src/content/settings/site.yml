@@ -1,0 +1,17 @@
+# Pengaturan situs nyeleneh — semua teks di bawah bisa diubah dari CMS (/admin → Pengaturan Situs)
+nama: nyeleneh
+tagline: Suara Akar Rumput, Nalar Cendekia Organik
+deskripsi: Media independen yang kritis, reflektif, dan menyuarakan perspektif alternatif tentang politik, pendidikan, budaya, dan kehidupan masyarakat.
+footer_tentang: "Media independen — kritis, reflektif, organik. Membaca kenyataan dari sudut pandang berbeda."
+kontak_email: "Redaksiideaadmin2026@gmail.com"
+kontak_wa: "6281995977916"
+sosial:
+  instagram: ""
+  x: ""
+  facebook: ""
+  youtube: ""
+buletin:
+  aktif: false
+  judul: "Buletin Nyeleneh"
+  teks: "Dapatkan pilihan tulisan terbaik langsung di kotak masuk Anda."
+  action: ""

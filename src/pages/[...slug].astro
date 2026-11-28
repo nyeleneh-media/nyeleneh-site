@@ -1,0 +1,110 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ShareButtons from '../components/ShareButtons.astro';
+import Terkait from '../components/Terkait.astro';
+import { site, namaRubrik, fmtTanggal, isoTanggal, waktuBaca } from '../lib/site';
+
+export async function getStaticPaths() {
+  const artikel = (await getCollection('articles', ({ data }) => !data.draf)).map((e) => ({
+    params: { slug: e.id },
+    props: { kind: 'article' as const, id: e.id },
+  }));
+  const halaman = (await getCollection('halaman', ({ data }) => !data.draf)).map((e) => ({
+    params: { slug: e.id },
+    props: { kind: 'halaman' as const, id: e.id },
+  }));
+  return [...artikel, ...halaman];
+}
+
+const { kind, id } = Astro.props;
+const entry =
+  kind === 'article'
+    ? (await getCollection('articles', (e) => e.id === id))[0]
+    : (await getCollection('halaman', (e) => e.id === id))[0];
+const { Content } = await render(entry);
+const url = `/${entry.id}/`;
+const siteUrl = (Astro.site?.href || '').replace(/\/$/, '');
+const isArtikel = entry.collection === 'articles';
+const d = entry.data as any;
+---
+
+<Base
+  title={d.title}
+  description={isArtikel ? d.dek || site.deskripsi : `${d.title} — ${site.nama}`}
+  canonical={`${siteUrl}${url}`}
+  ogType={isArtikel ? 'article' : 'website'}
+  ogImage={isArtikel ? d.sampul : undefined}
+  ogImageWidth={isArtikel ? 1200 : undefined}
+  ogImageHeight={isArtikel ? 675 : undefined}
+  jsonLd={
+    isArtikel
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: d.title,
+          description: d.dek || site.deskripsi,
+          image: `${siteUrl}${d.sampul}`,
+          datePublished: isoTanggal(d.date),
+          dateModified: isoTanggal(d.date),
+          author: { '@type': 'Organization', name: d.penulis || 'Redaksi Nyeleneh' },
+          publisher: {
+            '@type': 'Organization',
+            name: site.nama,
+            logo: { '@type': 'ImageObject', url: `${siteUrl}/uploads/logo.png` },
+          },
+          mainEntityOfPage: `${siteUrl}${url}`,
+          inLanguage: 'id',
+        }
+      : undefined
+  }
+>
+  {isArtikel ? (
+    <main id="primary" class="site-main article-main">
+      <div class="ny-container">
+        <article class="article-sheet">
+          <header class="article-header">
+            <a class="article-header__kicker" href={`/kategori/${d.kategori}/`}>{namaRubrik(d.kategori)}</a>
+            <h1 class="article-title">{d.title}</h1>
+            {d.dek && <p class="article-dek">{d.dek}</p>}
+            <div class="article-byline">
+              <span>Ditulis oleh <b>{d.penulis}</b></span>
+              <span>{fmtTanggal(d.date)}</span>
+              <span>{waktuBaca(entry.body || '')} menit baca</span>
+            </div>
+          </header>
+
+          <figure class="article-sampul">
+            <img src={d.sampul} alt={d.sampul_keterangan || d.title} width="1200" height="675" fetchpriority="high" />
+            {d.sampul_keterangan && <figcaption>{d.sampul_keterangan}</figcaption>}
+          </figure>
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          <ShareButtons url={`${siteUrl}${url}`} title={d.title} dek={d.dek} />
+        </article>
+
+        <section class="front-section" aria-labelledby="terkait-heading" style="margin-top: var(--ny-space-xl);">
+          <header class="section-head">
+            <h2 class="section-head__label" id="terkait-heading">Baca juga</h2>
+            <a class="section-head__link" href={`/kategori/${d.kategori}/`}>{namaRubrik(d.kategori)}</a>
+          </header>
+          <Terkait kategori={d.kategori} excludeId={entry.id} />
+        </section>
+      </div>
+    </main>
+  ) : (
+    <main id="primary" class="site-main page-main">
+      <div class="ny-container">
+        <article class="page-sheet">
+          <h1 class="page-title">{d.title}</h1>
+          <div class="prose">
+            <Content />
+          </div>
+        </article>
+      </div>
+    </main>
+  )}
+</Base>

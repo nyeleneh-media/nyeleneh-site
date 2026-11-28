@@ -1,0 +1,106 @@
+---
+import '../styles/global.css';
+import Masthead from '../components/Masthead.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  jsonLd?: Record<string, unknown>;
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  ogType = 'website',
+  ogImage = '/uploads/og-default.png',
+  ogImageWidth = 1200,
+  ogImageHeight = 630,
+  jsonLd,
+  bodyClass,
+} = Astro.props;
+
+const desc = description || site.deskripsi;
+const siteUrl = (Astro.site?.href || '/').replace(/\/$/, '');
+const canonicalUrl = canonical || `${siteUrl}/`;
+const ogImageAbs = `${siteUrl}${ogImage}`;
+const fullTitle = title === site.nama ? site.nama : `${title} - ${site.nama}`;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`RSS ${site.nama}`} href="/rss.xml" />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+
+    <!-- Open Graph: inilah yang dibaca WhatsApp & Facebook -->
+    <meta property="og:site_name" content={site.nama} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageAbs} />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImageAbs} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#konten">Langsung ke konten</a>
+    <div id="page">
+      <Masthead />
+      <main id="konten" class="site-content">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <button type="button" class="to-top" aria-label="Kembali ke atas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>
+    </button>
+    <script>
+      // Menu mobile
+      const navToggle = document.querySelector('.masthead__toggle--nav');
+      const backdrop = document.querySelector('.nav-backdrop');
+      function setNav(open: boolean) {
+        document.body.classList.toggle('nav-open', open);
+        navToggle?.setAttribute('aria-expanded', String(open));
+      }
+      navToggle?.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+      backdrop?.addEventListener('click', () => setNav(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setNav(false);
+      });
+
+      // Tombol kembali ke atas
+      const toTop = document.querySelector('.to-top');
+      window.addEventListener(
+        'scroll',
+        () => {
+          toTop?.classList.toggle('show', window.scrollY > 600);
+        },
+        { passive: true }
+      );
+      toTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    </script>
+  </body>
+</html>

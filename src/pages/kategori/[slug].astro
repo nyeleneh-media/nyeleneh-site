@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { site, RUBRIK, namaRubrik } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return RUBRIK.map((r) => ({ params: { slug: r.slug }, props: { slug: r.slug } }));
+}
+
+const { slug } = Astro.props;
+const nama = namaRubrik(slug);
+const artikel = (await getCollection('articles', ({ data }) => !data.draf))
+  .filter((e) => e.data.kategori === slug)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base
+  title={`Rubrik ${nama}`}
+  description={`Artikel rubrik ${nama} — ${site.nama}: ${site.tagline}`}
+>
+  <main id="primary" class="site-main front-main">
+    <div class="ny-container">
+      <section class="front-section" aria-labelledby="rubrik-heading">
+        <header class="section-head">
+          <h1 class="section-head__label" id="rubrik-heading" style="font-size: clamp(1.6rem, 4vw, 2.2rem);">{nama}</h1>
+          <a class="section-head__link" href="/">Beranda</a>
+        </header>
+        <p class="category-count">{artikel.length} artikel dalam rubrik ini</p>
+        {artikel.length > 0 ? (
+          <div class="grid-3">
+            {artikel.map((e) => (
+              <ArticleCard entry={e} variant="standard" />
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <p><strong>Rubrik {nama} belum memiliki artikel.</strong></p>
+            <p>Tulisan untuk rubrik ini akan segera hadir — atau kirim gagasan Anda melalui halaman <a href="/kirim-tulisan/">Kirim Tulisan</a>.</p>
+          </div>
+        )}
+      </section>
+    </div>
+  </main>
+</Base>

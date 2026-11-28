@@ -1,0 +1,97 @@
+# ============================================================
+# Konfigurasi Sveltia CMS — nyeleneh
+# GANTI dua baris bertanda GANTI sebelum dipakai (lihat PANDUAN-DEPLOY.md):
+#   1. repo  -> username GitHub dan nama repo Anda
+#   2. base_url -> alamat Worker sveltia-cms-auth Anda (untuk login GitHub)
+# ============================================================
+backend:
+  name: github
+  repo: GANTI-USERNAME/nyeleneh-site # contoh: akunnyeleneh/nyeleneh-site
+  branch: main
+  # base_url: https://auth-nyeleneh.GANTI-NAMA.workers.dev
+
+media_folder: public/uploads
+public_folder: /uploads
+
+site_url: https://nyeleneh.web.id
+display_url: https://nyeleneh.web.id
+logo_url: https://nyeleneh.web.id/uploads/logo.png
+locale: id
+
+collections:
+  # ---------- ARTIKEL ----------
+  - name: articles
+    label: Artikel
+    label_singular: Artikel
+    folder: src/content/articles
+    create: true
+    slug: "{{title}}"
+    preview_path: "{{slug}}"
+    sortable_fields: [date, title, kategori]
+    summary: "{{title}} — {{date}}"
+    editor:
+      preview: true
+    fields:
+      - { label: Judul, name: title, widget: string }
+      - { label: "Dek (ringkasan untuk kartu & pratinjau medsos)", name: dek, widget: text, required: false, hint: "Jika kosong, paragraf pertama isi artikel yang dipakai." }
+      - { label: Tanggal Terbit, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+      - { label: Rubrik, name: kategori, widget: select, options: [nyeleneh, opini, esai, politik, pendidikan, kultur, liputan], default: nyeleneh }
+      - { label: Penulis, name: penulis, widget: string, default: "Redaksi Nyeleneh", required: false }
+      - { label: Gambar Sampul, name: sampul, widget: image, required: false, default: /uploads/og-default.png, hint: "Setiap artikel wajib punya sampul — inilah gambar yang muncul saat dibagikan ke WhatsApp/Facebook." }
+      - { label: Keterangan Sampul, name: sampul_keterangan, widget: string, required: false }
+      - { label: "Draf (belum terbit)", name: draf, widget: boolean, default: false, required: false }
+      - { label: Isi Artikel, name: body, widget: markdown }
+
+  # ---------- HALAMAN ----------
+  - name: halaman
+    label: Halaman
+    label_singular: Halaman
+    folder: src/content/halaman
+    create: true
+    slug: "{{title}}"
+    sortable_fields: [urutan, title]
+    summary: "{{title}}"
+    editor:
+      preview: true
+    fields:
+      - { label: Judul, name: title, widget: string }
+      - { label: "Urutan di footer (angka kecil = lebih atas)", name: urutan, widget: number, default: 99, required: false }
+      - { label: "Draf (sembunyikan)", name: draf, widget: boolean, default: false, required: false }
+      - { label: Isi Halaman, name: body, widget: markdown }
+
+  # ---------- PENGATURAN SITUS ----------
+  - name: pengaturan
+    label: Pengaturan Situs
+    editor:
+      preview: false
+    files:
+      - label: Identitas & Teks Situs
+        name: site
+        file: src/content/settings/site.yml
+        fields:
+          - { label: Nama Situs, name: nama, widget: string }
+          - { label: Tagline, name: tagline, widget: string }
+          - { label: Deskripsi Situs (SEO & medsos), name: deskripsi, widget: text }
+          - { label: "Teks singkat di footer", name: footer_tentang, widget: text, required: false }
+          - { label: "Email kontak (footer)", name: kontak_email, widget: string, required: false }
+          - { label: "WhatsApp redaksi (format: 628xxxxxxxxxx)", name: kontak_wa, widget: string, required: false }
+          - label: Media Sosial
+            name: sosial
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - { label: Instagram, name: instagram, widget: string, required: false, hint: "username saja, tanpa @" }
+              - { label: "X / Twitter", name: x, widget: string, required: false, hint: "username saja, tanpa @" }
+              - { label: "Halaman Facebook", name: facebook, widget: string, required: false, hint: "URL lengkap" }
+              - { label: YouTube, name: youtube, widget: string, required: false, hint: "URL lengkap" }
+          - label: Buletin / Newsletter
+            name: buletin
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - { label: Tampilkan seksi buletin, name: aktif, widget: boolean, default: false, required: false }
+              - { label: Judul, name: judul, widget: string, required: false, default: "Buletin Nyeleneh" }
+              - { label: Teks ajakan, name: teks, widget: text, required: false }
+              - { label: "URL endpoint form (Mailchimp/MailerLite/Brevo — wajib isi bila diaktifkan)", name: action, widget: string, required: false }

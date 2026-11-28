@@ -1,0 +1,58 @@
+---
+interface Props {
+  url: string;
+  title: string;
+  dek?: string;
+}
+
+const { url, title, dek } = Astro.props;
+const teks = dek ? `${title} — ${dek.slice(0, 120)}` : title;
+const shareUrl = encodeURIComponent(url);
+const shareText = encodeURIComponent(`${title}\n${url}`);
+const wa = `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+const fb = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+const x = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${shareUrl}`;
+const tg = `https://t.me/share/url?url=${shareUrl}&text=${encodeURIComponent(title)}`;
+const email = `mailto:?subject=${encodeURIComponent(title)}&body=${shareUrl}`;
+---
+
+<div class="share-row">
+  <span class="share-row__label">Bagikan</span>
+  <a class="share-btn share-btn--whatsapp" href={wa} target="_blank" rel="noopener" aria-label="Bagikan ke WhatsApp">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1a13 13 0 0 1-5.9-5.2c-.4-.7-.9-1.6-.9-2.5s.5-1.3.7-1.5c.2-.2.4-.3.6-.3h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.5l-.3.4c-.1.1-.2.2-.1.4.2.4.8 1.3 1.5 1.9.9.8 1.6 1 1.9 1.2.2.1.4 0 .5-.1l.6-.7c.2-.2.3-.1.5 0l1.6.8c.2.1.4.2.4.3.1.1.1.5-.1 1z"/></svg>
+    WhatsApp
+  </a>
+  <a class="share-btn share-btn--facebook" href={fb} target="_blank" rel="noopener" aria-label="Bagikan ke Facebook">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M14 8h3V5h-3a4 4 0 0 0-4 4v2H7v3h3v7h3v-7h3l1-3h-4V9a1 1 0 0 1 1-1z"/></svg>
+    Facebook
+  </a>
+  <a class="share-btn share-btn--x" href={x} target="_blank" rel="noopener" aria-label="Bagikan ke X">X</a>
+  <a class="share-btn share-btn--telegram" href={tg} target="_blank" rel="noopener" aria-label="Bagikan ke Telegram">Telegram</a>
+  <a class="share-btn share-btn--email" href={email} aria-label="Bagikan lewat email">Email</a>
+  <button type="button" class="share-btn share-btn--copy" data-copy-url={url}>Salin tautan</button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.share-btn--copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.copyUrl || location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const lama = btn.textContent;
+      btn.textContent = 'Tersalin!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = lama || 'Salin tautan';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+</script>

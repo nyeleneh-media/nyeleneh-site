@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../lib/site';
+
+const halaman = (await getCollection('halaman', ({ data }) => !data.draf)).sort(
+  (a, b) => a.data.urutan - b.data.urutan || a.data.title.localeCompare(b.data.title)
+);
+const year = new Date().getFullYear();
+const sosial = site.sosial || {};
+---
+
+<footer id="colophon" class="site-footer">
+  <div class="footer-rule" aria-hidden="true"></div>
+
+  <div class="footer-columns ny-container">
+    <div class="footer-col footer-col--brand">
+      <a class="footer-brand" href="/" rel="home">
+        <img class="footer-brand__logo" src="/uploads/footer-logo.png" alt={`Logo ${site.nama}`} width="56" height="56" loading="lazy" decoding="async" />
+        <span class="footer-brand__name">{site.nama}</span>
+      </a>
+      {site.tagline && <p class="footer-tagline">{site.tagline}</p>}
+      {site.footer_tentang && <p class="footer-about">{site.footer_tentang}</p>}
+    </div>
+
+    <div class="footer-col footer-col--pages">
+      <h2 class="footer-col__title">Halaman</h2>
+      <ul class="footer-menu">
+        {halaman.map((h) => <li><a href={`/${h.id}/`}>{h.data.title}</a></li>)}
+        <li><a href="/kategori/">Rubrik</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col footer-col--kontak">
+      <h2 class="footer-col__title">Kontak</h2>
+      <p class="footer-contact">
+        {site.kontak_email && <a href={`mailto:${site.kontak_email}`}>{site.kontak_email}</a>}<br />
+        {site.kontak_wa && <a href={`https://wa.me/${site.kontak_wa}`} rel="noopener">WhatsApp Redaksi</a>}
+      </p>
+      <nav class="footer-social" aria-label="Media sosial">
+        {sosial.instagram && <a href={`https://instagram.com/${sosial.instagram}`} rel="noopener">Instagram</a>}
+        {sosial.x && <a href={`https://x.com/${sosial.x}`} rel="noopener">X</a>}
+        {sosial.facebook && <a href={sosial.facebook} rel="noopener">Facebook</a>}
+        {sosial.youtube && <a href={sosial.youtube} rel="noopener">YouTube</a>}
+      </nav>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="ny-container footer-bottom__inner">
+      <p class="footer-copyright">© {year} {site.nama} — {site.tagline}</p>
+      <p class="footer-credits">RSS tersedia di <a href="/rss.xml">/rss.xml</a></p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site, RUBRIK } from '../../lib/site';
+
+const semua = await getCollection('articles', ({ data }) => !data.draf);
+const perRubrik = RUBRIK.map((r) => ({
+  ...r,
+  jumlah: semua.filter((a) => a.data.kategori === r.slug).length,
+}));
+---
+
+<Base title="Rubrik" description={`Seluruh rubrik editorial ${site.nama}: ${RUBRIK.map((r) => r.nama).join(', ')}.`}>
+  <main id="primary" class="site-main page-main">
+    <div class="ny-container">
+      <article class="page-sheet">
+        <h1 class="page-title">Rubrik Editorial</h1>
+        <p style="color: var(--ny-muted);">
+          Tujuh jalur penerbitan {site.nama} — dari liputan lapangan hingga refleksi panjang.
+        </p>
+        <div class="rubrik-strip" style="margin-top: var(--ny-space-m);">
+          {perRubrik.map((r) => (
+            <a class="rubrik-tile" href={`/kategori/${r.slug}/`}>
+              <span class="rubrik-tile__nama">{r.nama}</span>
+              <span class="rubrik-tile__jumlah">{r.jumlah} artikel</span>
+            </a>
+          ))}
+        </div>
+      </article>
+    </div>
+  </main>
+</Base>
